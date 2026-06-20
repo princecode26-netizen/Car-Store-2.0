@@ -1,0 +1,1376 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>APEX Car Store</title>
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=Orbitron:wght@400;700;900&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+<style>
+*{margin:0;padding:0;box-sizing:border-box;transition:all .25s ease;}
+
+:root{
+--bg:#0a0c10;
+--surface:#111318;
+--surface2:#181c24;
+--surface3:#1e2330;
+--border:#2a3040;
+--accent:#e8a020;
+--accent2:#f5c842;
+--red:#e05252;
+--green:#30c96e;
+--blue:#3a9dff;
+--text:#e8eaf0;
+--text2:#8b92a5;
+--text3:#555f74;
+--glow:0 0 20px rgba(232,160,32,.3);
+}
+
+body{
+background:var(--bg);
+font-family:'Rajdhani',sans-serif;
+color:var(--text);
+min-height:100vh;
+overflow-x:hidden;
+}
+
+/* NOISE OVERLAY */
+body::before{
+content:"";
+position:fixed;
+inset:0;
+background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.04'/%3E%3C/svg%3E");
+pointer-events:none;
+z-index:9999;
+opacity:.6;
+}
+
+/* ===== LOGIN ===== */
+.login{
+display:flex;justify-content:center;align-items:center;
+height:100vh;
+background:radial-gradient(ellipse at 30% 50%, #1a1200 0%, var(--bg) 60%);
+position:relative;overflow:hidden;
+}
+
+.login::before{
+content:"";position:absolute;
+width:600px;height:600px;border-radius:50%;
+background:radial-gradient(circle,rgba(232,160,32,.07) 0%,transparent 70%);
+top:50%;left:50%;transform:translate(-50%,-50%);
+animation:pulse 4s ease-in-out infinite;
+}
+
+@keyframes pulse{0%,100%{transform:translate(-50%,-50%) scale(1);}50%{transform:translate(-50%,-50%) scale(1.1);}}
+
+.login-grid{
+position:absolute;inset:0;
+background-image:linear-gradient(rgba(232,160,32,.04) 1px,transparent 1px),
+linear-gradient(90deg,rgba(232,160,32,.04) 1px,transparent 1px);
+background-size:60px 60px;
+}
+
+.login-box{
+position:relative;
+width:360px;
+padding:40px 35px;
+background:rgba(17,19,24,.9);
+border:1px solid var(--border);
+border-radius:4px;
+box-shadow:0 0 60px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.05);
+}
+
+.login-box::before{
+content:"";position:absolute;top:0;left:0;right:0;height:2px;
+background:linear-gradient(90deg,transparent,var(--accent),transparent);
+}
+
+.login-logo{
+text-align:center;margin-bottom:30px;
+}
+
+.login-logo .brand{
+font-family:'Orbitron',monospace;
+font-size:28px;font-weight:900;
+color:var(--accent);
+letter-spacing:4px;
+text-shadow:0 0 30px rgba(232,160,32,.5);
+}
+
+.login-logo .sub{
+font-size:11px;letter-spacing:6px;color:var(--text3);margin-top:4px;
+font-family:'IBM Plex Mono',monospace;
+}
+
+.field{margin:14px 0;}
+
+.field label{
+display:block;font-size:11px;letter-spacing:2px;
+color:var(--text3);margin-bottom:6px;
+font-family:'IBM Plex Mono',monospace;
+}
+
+.field input{
+width:100%;padding:13px 16px;
+background:var(--surface2);
+border:1px solid var(--border);
+border-radius:3px;
+color:var(--text);
+font-family:'Rajdhani',sans-serif;
+font-size:15px;font-weight:500;
+outline:none;
+}
+
+.field input:focus{
+border-color:var(--accent);
+box-shadow:0 0 0 2px rgba(232,160,32,.15);
+background:var(--surface3);
+}
+
+.btn-login{
+width:100%;padding:14px;
+margin-top:20px;
+background:linear-gradient(135deg,#c87a10,var(--accent),#f0b030);
+border:none;border-radius:3px;
+cursor:pointer;
+font-family:'Orbitron',monospace;
+font-size:13px;font-weight:700;
+letter-spacing:3px;color:#0a0c10;
+box-shadow:0 4px 20px rgba(232,160,32,.3);
+}
+
+.btn-login:hover{
+transform:translateY(-2px);
+box-shadow:0 8px 30px rgba(232,160,32,.5);
+}
+
+.login-err{
+text-align:center;margin-top:12px;
+font-size:13px;color:var(--red);
+font-family:'IBM Plex Mono',monospace;
+}
+
+/* ===== APP ===== */
+.app{display:none;}
+
+.header{
+padding:20px 28px;
+background:var(--surface);
+border-bottom:1px solid var(--border);
+display:flex;align-items:center;justify-content:space-between;
+position:sticky;top:0;z-index:100;
+}
+
+.header-brand{
+font-family:'Orbitron',monospace;
+font-size:20px;font-weight:900;
+color:var(--accent);letter-spacing:3px;
+}
+
+.header-sub{font-size:13px;color:var(--text3);margin-top:2px;}
+
+.header-badge{
+background:var(--surface2);
+border:1px solid var(--border);
+padding:8px 16px;border-radius:3px;
+font-size:12px;font-family:'IBM Plex Mono',monospace;
+color:var(--text2);
+}
+
+.menu{
+padding:28px 24px;
+display:grid;
+grid-template-columns:repeat(auto-fill,minmax(240px,1fr));
+gap:20px;
+}
+
+.card{
+background:var(--surface);
+border:1px solid var(--border);
+border-radius:4px;
+overflow:hidden;
+position:relative;
+}
+
+.card::before{
+content:"";position:absolute;
+top:0;left:0;right:0;height:1px;
+background:linear-gradient(90deg,transparent,rgba(232,160,32,.2),transparent);
+}
+
+.card:hover{
+transform:translateY(-6px);
+border-color:rgba(232,160,32,.3);
+box-shadow:0 12px 40px rgba(0,0,0,.4),0 0 20px rgba(232,160,32,.08);
+}
+
+.card-img-wrap{
+position:relative;overflow:hidden;height:175px;
+background:var(--surface2);
+cursor:pointer;
+}
+
+.card img{
+width:100%;height:100%;object-fit:cover;
+}
+
+.card-img-wrap:hover img{transform:scale(1.08);}
+
+.card-badge{
+position:absolute;top:10px;left:10px;
+background:rgba(10,12,16,.8);
+border:1px solid var(--border);
+padding:4px 10px;border-radius:2px;
+font-size:10px;letter-spacing:2px;
+font-family:'IBM Plex Mono',monospace;
+color:var(--text3);
+}
+
+.card-content{padding:16px;}
+
+.card-name{
+font-family:'Orbitron',monospace;
+font-size:14px;font-weight:700;
+color:var(--text);letter-spacing:1px;
+}
+
+.card-price{
+font-family:'IBM Plex Mono',monospace;
+font-size:13px;color:var(--accent);
+margin:6px 0 14px;
+}
+
+.btn-cart{
+width:100%;padding:11px;
+background:transparent;
+border:1px solid var(--border);
+border-radius:3px;cursor:pointer;
+font-family:'Rajdhani',sans-serif;
+font-size:14px;font-weight:600;
+color:var(--text2);letter-spacing:1px;
+}
+
+.btn-cart:hover{
+background:rgba(232,160,32,.1);
+border-color:var(--accent);
+color:var(--accent);
+}
+
+/* CART BAR */
+.cart-bar{
+position:fixed;bottom:0;left:0;right:0;
+padding:16px 28px;
+background:rgba(17,19,24,.96);
+border-top:1px solid var(--border);
+backdrop-filter:blur(20px);
+display:flex;align-items:center;justify-content:space-between;
+z-index:200;
+}
+
+.cart-total-label{font-size:12px;letter-spacing:2px;color:var(--text3);}
+.cart-total-amount{
+font-family:'Orbitron',monospace;
+font-size:22px;font-weight:700;
+color:var(--accent);
+}
+
+.cart-total-amount span{font-size:13px;color:var(--text3);}
+
+.btn-checkout{
+padding:13px 32px;
+background:linear-gradient(135deg,#c87a10,var(--accent));
+border:none;border-radius:3px;cursor:pointer;
+font-family:'Orbitron',monospace;
+font-size:12px;font-weight:700;
+letter-spacing:2px;color:#0a0c10;
+}
+
+.btn-checkout:hover{
+transform:translateY(-2px);
+box-shadow:var(--glow);
+}
+
+/* ===== PREVIEW ===== */
+.preview{
+display:none;position:fixed;
+inset:0;z-index:500;
+background:rgba(0,0,0,.85);
+justify-content:center;align-items:center;
+backdrop-filter:blur(8px);
+}
+
+.preview-box{
+width:90%;max-width:900px;
+background:var(--surface);
+border:1px solid var(--border);
+border-radius:4px;
+display:flex;flex-wrap:wrap;
+position:relative;
+overflow:hidden;
+box-shadow:0 30px 80px rgba(0,0,0,.8);
+}
+
+.preview-box::before{
+content:"";position:absolute;top:0;left:0;right:0;height:2px;
+background:linear-gradient(90deg,transparent,var(--accent),transparent);
+}
+
+.preview-left{flex:1;min-width:280px;min-height:300px;background:var(--surface2);}
+.preview-left img{width:100%;height:100%;object-fit:cover;}
+
+.preview-right{flex:1;padding:28px;min-width:260px;}
+
+.preview-right h2{
+font-family:'Orbitron',monospace;
+font-size:18px;font-weight:700;
+letter-spacing:2px;color:var(--text);
+}
+
+.preview-right h3{
+font-family:'IBM Plex Mono',monospace;
+font-size:16px;color:var(--accent);
+margin:10px 0 20px;
+}
+
+.spec{
+padding:16px;
+background:var(--surface2);
+border:1px solid var(--border);
+border-radius:3px;
+line-height:2.2;
+font-size:14px;color:var(--text2);
+}
+
+.close-btn{
+position:absolute;top:16px;right:16px;
+width:36px;height:36px;
+background:var(--surface2);
+border:1px solid var(--border);
+border-radius:2px;cursor:pointer;
+font-size:16px;color:var(--text3);
+display:flex;align-items:center;justify-content:center;
+}
+
+.close-btn:hover{color:var(--red);border-color:var(--red);}
+
+/* ===== WHATSAPP BOT ===== */
+.wa-fab{
+position:fixed;bottom:90px;right:24px;
+width:58px;height:58px;
+background:linear-gradient(135deg,#25d366,#128c7e);
+border-radius:50%;
+display:none;
+align-items:center;justify-content:center;
+cursor:pointer;
+box-shadow:0 4px 20px rgba(37,211,102,.4);
+z-index:300;
+border:none;
+font-size:26px;
+}
+
+.wa-fab:hover{
+transform:scale(1.1);
+box-shadow:0 8px 30px rgba(37,211,102,.6);
+}
+
+.wa-badge{
+position:absolute;top:-4px;right:-4px;
+width:20px;height:20px;
+background:var(--red);
+border-radius:50%;
+font-size:11px;font-weight:bold;
+display:none;align-items:center;justify-content:center;
+color:white;font-family:'IBM Plex Mono',monospace;
+}
+
+.wa-panel{
+position:fixed;bottom:160px;right:24px;
+width:360px;max-height:75vh;
+background:#0d1117;
+border:1px solid #1e2d21;
+border-radius:8px;
+overflow:hidden;
+display:none;flex-direction:column;
+z-index:400;
+box-shadow:0 20px 60px rgba(0,0,0,.7);
+}
+
+.wa-header{
+padding:14px 16px;
+background:linear-gradient(135deg,#075e54,#128c7e);
+display:flex;align-items:center;gap:12px;
+}
+
+.wa-avatar{
+width:40px;height:40px;border-radius:50%;
+background:linear-gradient(135deg,#25d366,#34b35f);
+display:flex;align-items:center;justify-content:center;
+font-size:18px;flex-shrink:0;
+}
+
+.wa-info h4{font-size:15px;font-weight:600;color:white;font-family:'Rajdhani',sans-serif;}
+.wa-info p{font-size:11px;color:rgba(255,255,255,.7);font-family:'IBM Plex Mono',monospace;}
+
+.wa-status{
+width:10px;height:10px;border-radius:50%;
+background:#25d366;
+margin-left:auto;
+box-shadow:0 0 8px rgba(37,211,102,.6);
+}
+
+.wa-messages{
+flex:1;overflow-y:auto;
+padding:16px;
+background:#0b141a;
+display:flex;flex-direction:column;gap:10px;
+background-image:url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M30 30m-2 0a2 2 0 1 0 4 0a2 2 0 1 0 -4 0' fill='rgba(255,255,255,.01)'/%3E%3C/svg%3E");
+}
+
+.wa-messages::-webkit-scrollbar{width:4px;}
+.wa-messages::-webkit-scrollbar-track{background:transparent;}
+.wa-messages::-webkit-scrollbar-thumb{background:#1e2d21;border-radius:2px;}
+
+.msg{
+max-width:80%;
+padding:8px 12px;
+border-radius:6px;
+font-size:14px;
+line-height:1.5;
+position:relative;
+word-break:break-word;
+}
+
+.msg.bot{
+background:#1e3a2f;
+border:1px solid rgba(37,211,102,.15);
+color:#e8f5e9;
+align-self:flex-start;
+border-radius:0 8px 8px 8px;
+font-family:'Rajdhani',sans-serif;
+}
+
+.msg.user{
+background:#005c4b;
+color:white;
+align-self:flex-end;
+border-radius:8px 0 8px 8px;
+font-family:'Rajdhani',sans-serif;
+}
+
+.msg-time{
+font-size:10px;
+color:rgba(255,255,255,.4);
+display:block;margin-top:4px;
+text-align:right;
+font-family:'IBM Plex Mono',monospace;
+}
+
+.typing{
+display:none;
+background:#1e3a2f;
+border:1px solid rgba(37,211,102,.15);
+align-self:flex-start;
+padding:10px 16px;
+border-radius:0 8px 8px 8px;
+}
+
+.typing span{
+display:inline-block;
+width:7px;height:7px;
+background:#25d366;
+border-radius:50%;
+margin:0 2px;
+animation:bounce .8s infinite;
+}
+.typing span:nth-child(2){animation-delay:.1s;}
+.typing span:nth-child(3){animation-delay:.2s;}
+
+@keyframes bounce{0%,60%,100%{transform:translateY(0);}30%{transform:translateY(-6px);}}
+
+.wa-options{
+padding:10px 16px;
+background:#0d1117;
+border-top:1px solid #1e2d21;
+display:flex;flex-direction:column;gap:6px;
+}
+
+.wa-opt-btn{
+padding:10px 14px;
+background:transparent;
+border:1px solid #25d366;
+border-radius:20px;
+color:#25d366;
+font-family:'Rajdhani',sans-serif;
+font-size:14px;font-weight:600;
+cursor:pointer;text-align:left;
+}
+
+.wa-opt-btn:hover{
+background:rgba(37,211,102,.1);
+transform:translateX(4px);
+}
+
+.wa-input-area{
+padding:10px 12px;
+background:#0d1117;
+border-top:1px solid #1e2d21;
+display:flex;gap:8px;
+}
+
+.wa-input{
+flex:1;padding:10px 14px;
+background:#1e2d21;
+border:1px solid rgba(37,211,102,.2);
+border-radius:20px;
+color:#e8f5e9;
+font-family:'Rajdhani',sans-serif;
+font-size:14px;outline:none;
+}
+
+.wa-input::placeholder{color:rgba(255,255,255,.3);}
+
+.wa-send{
+width:40px;height:40px;
+background:linear-gradient(135deg,#25d366,#128c7e);
+border:none;border-radius:50%;
+cursor:pointer;
+display:flex;align-items:center;justify-content:center;
+font-size:16px;flex-shrink:0;
+}
+
+.wa-send:hover{transform:scale(1.1);}
+
+/* ===== RECEIPT ===== */
+.receipt{display:none;padding:40px 20px;background:var(--bg);min-height:100vh;}
+
+.receipt-paper{
+max-width:420px;margin:auto;
+background:#f5f0e8;
+border-radius:2px;
+overflow:hidden;
+box-shadow:0 20px 60px rgba(0,0,0,.6);
+font-family:'IBM Plex Mono',monospace;
+color:#1a1a1a;
+position:relative;
+}
+
+.receipt-paper::before{
+content:"";display:block;
+height:18px;
+background:repeating-linear-gradient(90deg,var(--bg) 0,var(--bg) 12px,#f5f0e8 12px,#f5f0e8 24px);
+}
+
+.receipt-paper::after{
+content:"";display:block;
+height:18px;
+background:repeating-linear-gradient(90deg,var(--bg) 0,var(--bg) 12px,#f5f0e8 12px,#f5f0e8 24px);
+}
+
+.receipt-inner{padding:24px 28px;}
+
+.receipt-logo{
+text-align:center;margin-bottom:20px;padding-bottom:16px;
+border-bottom:1px dashed #999;
+}
+
+.receipt-logo .brand-name{
+font-size:22px;font-weight:700;letter-spacing:4px;
+}
+
+.receipt-logo .addr{font-size:11px;color:#555;margin-top:6px;line-height:1.7;}
+
+.receipt-divider{
+border:none;
+border-top:1px dashed #aaa;
+margin:12px 0;
+}
+
+.receipt-divider.solid{
+border-top:2px solid #333;
+margin:16px 0;
+}
+
+.r-row{
+display:flex;justify-content:space-between;
+margin:7px 0;font-size:13px;
+}
+
+.r-row.header-row{font-weight:700;font-size:12px;color:#555;letter-spacing:1px;}
+
+.r-row.item-row .item-name{font-size:12px;}
+.r-row.item-row .item-price{font-size:12px;color:#333;}
+
+.r-row.total-row{
+font-size:16px;font-weight:700;
+margin-top:8px;
+}
+
+.r-section-title{
+font-size:10px;letter-spacing:2px;color:#777;
+margin:14px 0 8px;text-transform:uppercase;
+}
+
+.receipt-qr{
+margin:20px auto;
+width:90px;height:90px;
+display:flex;align-items:center;justify-content:center;
+}
+
+.receipt-qr svg{width:90px;height:90px;}
+
+.receipt-footer{
+text-align:center;
+margin-top:16px;
+padding-top:16px;
+border-top:1px dashed #aaa;
+}
+
+.receipt-footer p{font-size:11px;color:#666;line-height:1.8;}
+.receipt-footer .thank{font-size:14px;font-weight:700;margin-bottom:6px;}
+
+.receipt-stamp{
+margin:16px auto;
+width:100px;height:100px;
+border:3px solid #e05252;
+border-radius:50%;
+display:flex;align-items:center;justify-content:center;
+transform:rotate(-12deg);
+color:#e05252;
+font-size:11px;font-weight:700;letter-spacing:1px;
+text-align:center;line-height:1.4;
+opacity:.7;
+}
+
+.receipt-barcode{
+text-align:center;margin-top:16px;
+}
+
+.receipt-barcode svg{width:180px;height:50px;}
+
+.btn-back{
+display:block;
+max-width:420px;
+margin:20px auto 0;
+padding:14px;
+background:transparent;
+border:1px solid var(--border);
+border-radius:3px;cursor:pointer;
+font-family:'Rajdhani',sans-serif;
+font-size:15px;font-weight:600;
+color:var(--text2);letter-spacing:1px;
+}
+
+.btn-back:hover{border-color:var(--accent);color:var(--accent);}
+
+/* Address tag on receipt */
+.delivery-tag{
+background:#fff8dc;
+border:1px dashed #c8a000;
+padding:10px 14px;
+border-radius:4px;
+margin:12px 0;
+font-size:12px;color:#5a4000;
+line-height:1.8;
+}
+
+/* Negotiated price tag */
+.nego-tag{
+background:#e8f5e9;
+border:1px solid #25d366;
+padding:8px 14px;
+border-radius:4px;
+font-size:12px;color:#1a5226;
+}
+
+/* LOADING INDICATOR */
+.app-loading{
+position:fixed;inset:0;
+background:var(--bg);
+display:flex;align-items:center;justify-content:center;
+z-index:9998;
+}
+
+.app-loading .dot{
+width:10px;height:10px;border-radius:50%;
+background:var(--accent);
+margin:0 4px;
+animation:ldot .8s infinite;
+}
+.app-loading .dot:nth-child(2){animation-delay:.15s;}
+.app-loading .dot:nth-child(3){animation-delay:.3s;}
+@keyframes ldot{0%,60%,100%{transform:scale(.6);opacity:.3;}30%{transform:scale(1);opacity:1;}}
+
+
+/* UPGRADE PACK */
+.level-badge{position:fixed;top:80px;right:20px;background:#1e2330;border:1px solid #e8a020;padding:8px 12px;z-index:250;border-radius:6px}
+
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div class="login" id="loginPage">
+<div class="login-grid"></div>
+<div class="login-box">
+<div class="login-logo">
+<div class="brand">APEX</div>
+<div class="sub">CAR STORE</div>
+</div>
+<div class="field">
+<label>USER ID</label>
+<input id="id" placeholder="Masukkan ID" autocomplete="off">
+</div>
+<div class="field">
+<label>PASSWORD</label>
+<input type="password" id="password" placeholder="Masukkan Password">
+</div>
+<button class="btn-login" onclick="login()">MASUK →</button>
+<p class="login-err" id="info"></p>
+</div>
+</div>
+
+<!-- APP -->
+<div class="app" id="appPage">
+<div class="header">
+<div>
+<div class="header-brand">APEX</div>
+<div class="header-sub">Premium Car Store · Jakarta</div>
+</div>
+<div class="header-badge" id="cartCount">🛒 0 Unit</div>
+</div>
+<div class="menu" id="menuList"></div>
+<div style="height:90px"></div>
+<div class="cart-bar">
+<div>
+<div class="cart-total-label">TOTAL KERANJANG</div>
+<div class="cart-total-amount">Rp <span id="total">0</span></div>
+</div>
+<button class="btn-checkout" onclick="checkout()">BELI SEKARANG</button>
+</div>
+</div>
+
+<!-- WA FAB -->
+<button class="wa-fab" id="waFab" onclick="toggleWA()">💬
+<div class="wa-badge" id="waBadge">1</div>
+</button>
+
+<!-- WA PANEL -->
+<div class="wa-panel" id="waPanel">
+<div class="wa-header">
+<div class="wa-avatar">🤖</div>
+<div class="wa-info">
+<h4>APEX Sales Bot</h4>
+<p>Online · Siap membantu</p>
+</div>
+<div class="wa-status"></div>
+</div>
+<div class="wa-messages" id="waMessages">
+<div class="typing" id="typingIndicator">
+<span></span><span></span><span></span>
+</div>
+</div>
+<div class="wa-options" id="waOptions"></div>
+<div class="wa-input-area" id="waInputArea" style="display:none">
+<input class="wa-input" id="waInput" placeholder="Ketik alamat pengiriman...">
+<button class="wa-send" onclick="sendAddress()">➤</button>
+</div>
+</div>
+
+<!-- PREVIEW -->
+<div class="preview" id="preview">
+<div class="preview-box">
+<button class="close-btn" onclick="closePreview()">✕</button>
+<div class="preview-left">
+<img id="previewImg">
+</div>
+<div class="preview-right">
+<h2 id="previewName"></h2>
+<h3 id="previewPrice"></h3>
+<div class="spec" id="previewSpec"></div>
+</div>
+</div>
+</div>
+
+<!-- RECEIPT -->
+<div class="receipt" id="receipt">
+<div class="receipt-paper">
+<div class="receipt-inner">
+<div class="receipt-logo">
+<div class="brand-name">✦ APEX MOTORS ✦</div>
+<div class="addr">
+Jl. Jend. Sudirman Kav. 52-53, SCBD<br>
+Jakarta Selatan 12190<br>
+Telp: (021) 5788-9900 · WA: 0811-2929-3030<br>
+www.apexmotors.co.id
+</div>
+</div>
+
+<p id="waktu" style="font-size:12px;color:#555;"></p>
+<p id="transaksi" style="font-size:12px;font-weight:700;margin-top:4px;"></p>
+<p id="kasirInfo" style="font-size:11px;color:#777;"></p>
+
+<hr class="receipt-divider">
+
+<div class="r-section-title">Detail Pembelian</div>
+<div id="detail"></div>
+
+<hr class="receipt-divider">
+<div id="negoInfo"></div>
+<div id="deliveryInfo"></div>
+<hr class="receipt-divider">
+
+<div class="r-row"><span>Subtotal</span><span id="subtotal"></span></div>
+<div class="r-row" id="diskonRow" style="display:none;color:#c8a000"><span>Diskon Nego ✓</span><span id="diskon"></span></div>
+<div class="r-row"><span>Harga Setelah Nego</span><span id="afterNego"></span></div>
+<div class="r-row"><span>PPN 11%</span><span id="ppn"></span></div>
+<div class="r-row"><span>Biaya Admin</span><span>Rp 150.000</span></div>
+<div class="r-row"><span>Biaya Pengiriman</span><span id="ongkirAmount"></span></div>
+<div class="r-row"><span>Metode Pembayaran</span><span>Cash</span></div>
+
+<hr class="receipt-divider solid">
+<div class="r-row total-row">
+<b>TOTAL BAYAR</b>
+<b id="totalBayar"></b>
+</div>
+
+<div class="receipt-qr">
+<svg viewBox="0 0 90 90" xmlns="http://www.w3.org/2000/svg">
+<rect width="90" height="90" fill="white"/>
+<rect x="5" y="5" width="30" height="30" fill="none" stroke="#333" stroke-width="3"/>
+<rect x="10" y="10" width="20" height="20" fill="#333"/>
+<rect x="55" y="5" width="30" height="30" fill="none" stroke="#333" stroke-width="3"/>
+<rect x="60" y="10" width="20" height="20" fill="#333"/>
+<rect x="5" y="55" width="30" height="30" fill="none" stroke="#333" stroke-width="3"/>
+<rect x="10" y="60" width="20" height="20" fill="#333"/>
+<rect x="42" y="5" width="5" height="5" fill="#333"/>
+<rect x="47" y="10" width="5" height="5" fill="#333"/>
+<rect x="42" y="15" width="5" height="5" fill="#333"/>
+<rect x="42" y="42" width="10" height="5" fill="#333"/>
+<rect x="55" y="42" width="5" height="10" fill="#333"/>
+<rect x="65" y="42" width="10" height="5" fill="#333"/>
+<rect x="55" y="52" width="10" height="5" fill="#333"/>
+<rect x="70" y="55" width="5" height="30" fill="#333"/>
+<rect x="55" y="65" width="10" height="5" fill="#333"/>
+<rect x="42" y="55" width="5" height="10" fill="#333"/>
+<rect x="42" y="70" width="5" height="10" fill="#333"/>
+<rect x="48" y="75" width="5" height="5" fill="#333"/>
+</svg>
+</div>
+
+<div class="receipt-barcode">
+<svg viewBox="0 0 180 50" xmlns="http://www.w3.org/2000/svg">
+<rect width="180" height="50" fill="white"/>
+<g id="barcode"></g>
+<text id="barcodeText" x="90" y="46" text-anchor="middle" font-family="monospace" font-size="9" fill="#333"></text>
+</svg>
+</div>
+
+<div class="receipt-footer">
+<div class="thank">Terima Kasih Telah Berbelanja! 🚗</div>
+<p>
+Dokumen ini merupakan bukti transaksi yang sah.<br>
+Kendaraan dapat diambil / dikirim dalam 7-14 hari kerja.<br>
+Komplain: cs@apexmotors.co.id<br>
+Garansi mesin 3 tahun · Body 1 tahun
+</p>
+</div>
+
+<div class="receipt-stamp">
+L U N A S<br>✓ VERIFIED
+</div>
+
+</div><!-- receipt-inner -->
+</div><!-- receipt-paper -->
+
+<button class="btn-back" onclick="resetApp()">← Kembali ke Toko</button>
+</div>
+
+<!-- PREVIEW -->
+<div class="preview" id="preview2" style="display:none"></div>
+
+<script>
+// ===== DATA =====
+const foods=[
+{name:"Toyota Innova",price:438700000,img:"Mobil Innova.png",spec:"🚘 Mesin: 2393cc | ⚡ 147HP | 🪑 7 Seat | ⭐ Keluarga Nyaman"},
+{name:"Suzuki Ignis",price:190000000,img:"Mobil Ignis.png",spec:"🚘 Mesin: 1200cc | ⚡ 83HP | 🪑 5 Seat | ⭐ Compact City"},
+{name:"Hyundai Stargazer",price:269000000,img:"Mobil Stargazer.png",spec:"🚘 Mesin: 1500cc | ⚡ 115HP | 🪑 7 Seat | ⭐ Modern Design"},
+{name:"Toyota Agya",price:173000000,img:"Mobil Agya.png",spec:"🚘 Mesin: 1200cc | ⚡ 88HP | 🪑 5 Seat | ⭐ Irit & Praktis"},
+{name:"Suzuki Fronx",price:259000000,img:"Mobil Fronx.png",spec:"🚘 Mesin: 1500cc | ⚡ 103HP | 🪑 5 Seat | ⭐ Sporty SUV"},
+{name:"Toyota Calya",price:192000000,img:"Mobil Calya.png",spec:"🚘 Mesin: 1200cc | ⚡ 88HP | 🪑 7 Seat | ⭐ Ekonomis Keluarga"},
+{name:"Honda H-RV",price:392000000,img:"Mobil H-RV.png",spec:"🚘 Mesin: 1500cc | ⚡ 119HP | 🪑 5 Seat | ⭐ Premium SUV"},
+{name:"BYD M6",price:383000000,img:"Mobil BYD.png",spec:"🔋 Full Electric | ⚡ 204HP | 🪑 7 Seat | ⭐ EV Masa Depan"},
+{name:"Toyota Avanza",price:243000000,img:"Mobil Avanza.png",spec:"🚘 Mesin: 1330cc | ⚡ 98HP | 🪑 7 Seat | ⭐ Paling Populer"}
+];
+
+let cart=[];
+let total=0;
+let negotiatedTotal=0;
+let discountAmount=0;
+let deliveryAddress="";
+let ongkir=0;
+let voucherAmount=0;
+
+// ===== LOGIN =====
+function login(){
+const id=document.getElementById("id").value;
+const pass=document.getElementById("password").value;
+if(id==="IMBLESSED"&&pass==="2357"){
+document.getElementById("loginPage").style.display="none";
+document.getElementById("appPage").style.display="block";
+document.getElementById("waFab").style.display="flex";
+loadMenu();
+setTimeout(()=>{
+document.getElementById("waBadge").style.display="flex";
+},2000);
+}else{
+document.getElementById("info").textContent="❌ ID atau Password salah";
+}
+}
+
+// ===== MENU =====
+function loadMenu(){
+const menu=document.getElementById("menuList");
+menu.innerHTML="";
+foods.forEach((f,i)=>{
+menu.innerHTML+=`
+<div class="card" style="animation:fadeUp .4s ease ${i*.07}s both">
+<div class="card-img-wrap" onclick="showPreview('${f.img}','${f.name}',${f.price},'${f.spec}')">
+<img src="${f.img}" alt="${f.name}" onerror="this.src='data:image/svg+xml,<svg xmlns=\\'http://www.w3.org/2000/svg\\' width=\\'240\\' height=\\'175\\'><rect width=\\'240\\' height=\\'175\\' fill=\\'%23181c24\\'/><text x=\\'50%25\\' y=\\'50%25\\' fill=\\'%23555\\' font-size=\\'14\\' text-anchor=\\'middle\\' dy=\\'.3em\\'>🚗 ${f.name}</text></svg>'">
+<div class="card-badge">${i<3?'🔥 HOT':'✦ UNIT'}</div>
+</div>
+<div class="card-content">
+<div class="card-name">${f.name}</div>
+<div class="card-price">Rp ${f.price.toLocaleString()}</div>
+<button class="btn-cart" onclick="buy('${f.name}',${f.price})">+ Keranjang</button>
+</div>
+</div>`;
+});
+const style=document.createElement("style");
+style.textContent="@keyframes fadeUp{from{opacity:0;transform:translateY(20px);}to{opacity:1;transform:translateY(0);}}";
+document.head.appendChild(style);
+}
+
+function buy(nama,harga){
+cart.push({nama,harga});
+total+=harga;
+document.getElementById("total").textContent=total.toLocaleString();
+document.getElementById("cartCount").textContent=`🛒 ${cart.length} Unit`;
+// flash
+const btn=event.target;
+btn.style.background="rgba(232,160,32,.2)";
+btn.style.borderColor="var(--accent)";
+btn.style.color="var(--accent)";
+setTimeout(()=>{
+btn.style.background="";btn.style.borderColor="";btn.style.color="";
+},600);
+}
+
+function showPreview(img,nama,harga,spec){
+document.getElementById("preview").style.display="flex";
+document.getElementById("previewImg").src=img;
+document.getElementById("previewName").textContent=nama;
+document.getElementById("previewPrice").textContent="Rp "+harga.toLocaleString();
+document.getElementById("previewSpec").textContent=spec;
+}
+
+function closePreview(){document.getElementById("preview").style.display="none";}
+
+// ===== WA BOT =====
+let waState="idle"; // idle, greeting, nego_offer, nego_counter, address, confirm
+let currentNegoOptions=[];
+let botTypingTimer=null;
+
+function toggleWA(){
+const panel=document.getElementById("waPanel");
+const badge=document.getElementById("waBadge");
+const open=panel.style.display==="flex";
+panel.style.display=open?"none":"flex";
+if(!open){
+badge.style.display="none";
+if(waState==="idle") startBotConversation();
+}
+}
+
+function startBotConversation(){
+waState="greeting";
+clearMessages();
+showTyping(true);
+setTimeout(()=>{
+showTyping(false);
+addBotMsg("Halo! Selamat datang di *APEX Car Store* 👋\nSaya Raka, sales advisor Anda.\n\nAda yang bisa saya bantu?");
+setTimeout(()=>{
+showOptions([
+{label:"💰 Saya mau nawar harga", fn:"startNego"},
+{label:"🚗 Info unit yang saya pilih", fn:"showCartInfo"},
+{label:"✅ Lanjut beli tanpa nego", fn:"skipNego"}
+]);
+},500);
+},1800);
+}
+
+function addBotMsg(text){
+const msgs=document.getElementById("waMessages");
+const div=document.createElement("div");
+div.className="msg bot";
+div.innerHTML=text.replace(/\*(.*?)\*/g,"<b>$1</b>").replace(/\n/g,"<br>")+`<span class="msg-time">${getTime()}</span>`;
+msgs.appendChild(div);
+msgs.scrollTop=msgs.scrollHeight;
+}
+
+function addUserMsg(text){
+const msgs=document.getElementById("waMessages");
+const div=document.createElement("div");
+div.className="msg user";
+div.innerHTML=text+`<span class="msg-time">${getTime()} ✓✓</span>`;
+msgs.appendChild(div);
+msgs.scrollTop=msgs.scrollHeight;
+}
+
+function showTyping(show){
+document.getElementById("typingIndicator").style.display=show?"flex":"none";
+const msgs=document.getElementById("waMessages");
+msgs.scrollTop=msgs.scrollHeight;
+}
+
+function showOptions(opts){
+const container=document.getElementById("waOptions");
+container.innerHTML="";
+opts.forEach(o=>{
+const btn=document.createElement("button");
+btn.className="wa-opt-btn";
+btn.textContent=o.label;
+btn.onclick=()=>{
+if(typeof o.fn==='function'){o.fn(o);}
+else if(window[o.fn]){window[o.fn](o);}
+};
+container.appendChild(btn);
+});
+}
+
+function clearOptions(){document.getElementById("waOptions").innerHTML="";}
+function clearMessages(){document.getElementById("waMessages").innerHTML='<div class="typing" id="typingIndicator"><span></span><span></span><span></span></div>';}
+
+function getTime(){
+const n=new Date();
+return n.getHours().toString().padStart(2,"0")+":"+n.getMinutes().toString().padStart(2,"0");
+}
+
+window.showCartInfo=function(){
+clearOptions();
+if(cart.length===0){
+addUserMsg("Lihat info unit dulu");
+showTyping(true);
+setTimeout(()=>{
+showTyping(false);
+addBotMsg("Oops! Keranjang kamu masih kosong nih 😅\nSilakan pilih unit dulu ya, baru kita ngobrol soal harga 🚗");
+showOptions([{label:"👍 Oke, saya pilih dulu",fn:"closeWAPanel"}]);
+},1200);
+return;
+}
+addUserMsg("Mau lihat info unit saya");
+let txt="Baik! Ini unit yang ada di keranjangmu:\n\n";
+cart.forEach((c,i)=>{txt+=`${i+1}. ${c.nama}\n   Rp ${c.harga.toLocaleString()}\n\n`;});
+txt+=`📦 *Total: Rp ${total.toLocaleString()}*`;
+showTyping(true);
+setTimeout(()=>{
+showTyping(false);
+addBotMsg(txt);
+setTimeout(()=>{
+showOptions([
+{label:"💰 Lanjut nawar harga",fn:"startNego"},
+{label:"✅ Beli langsung",fn:"skipNego"}
+]);
+},500);
+},1500);
+};
+
+window.closeWAPanel=function(){
+document.getElementById("waPanel").style.display="none";
+};
+
+window.startNego=function(){
+if(cart.length===0){
+clearOptions();
+addUserMsg("Mau nawar harga");
+showTyping(true);
+setTimeout(()=>{
+showTyping(false);
+addBotMsg("Sabar ya kak 😄 Keranjangnya masih kosong.\nPilih unit dulu baru kita negosiasi harga yuk!");
+showOptions([{label:"🚗 Oke pilih unit dulu",fn:"closeWAPanel"}]);
+},1200);
+return;
+}
+clearOptions();
+addUserMsg("Oke, saya mau negosiasi harga dong");
+showTyping(true);
+setTimeout(()=>{
+showTyping(false);
+const base=total;
+const disc3=Math.round(base*0.03);
+const disc5=Math.round(base*0.05);
+const disc8=Math.round(base*0.08);
+const disc10=Math.round(base*0.10);
+addBotMsg(`Wah, mantap! Boleh banget nego harga 😎\n\nTotal unit kamu: *Rp ${base.toLocaleString()}*\n\nSaya ada beberapa penawaran spesial buat kamu. Pilih diskon yang kamu mau:`);
+setTimeout(()=>{
+currentNegoOptions=[
+{label:`🟢 Diskon 3% → Hemat Rp ${disc3.toLocaleString()}`,pct:3,save:disc3},
+{label:`🟡 Diskon 5% → Hemat Rp ${disc5.toLocaleString()}`,pct:5,save:disc5},
+{label:`🟠 Diskon 8% → Hemat Rp ${disc8.toLocaleString()}`,pct:8,save:disc8},
+{label:`🔴 Diskon 10% → Hemat Rp ${disc10.toLocaleString()}`,pct:10,save:disc10}
+];
+const opts=currentNegoOptions.map((o,i)=>({label:o.label,fn:"selectNego",idx:i}));
+opts.push({label:"❌ Tidak jadi nego",fn:"skipNego"});
+showOptions(opts.map((o,i)=>({
+label:o.label,
+fn:()=>selectNego(i<currentNegoOptions.length?currentNegoOptions[i]:null)
+})));
+// re-render properly
+const container=document.getElementById("waOptions");
+container.innerHTML="";
+currentNegoOptions.forEach(o=>{
+const btn=document.createElement("button");
+btn.className="wa-opt-btn";
+btn.textContent=o.label;
+btn.onclick=()=>selectNego(o);
+container.appendChild(btn);
+});
+const noBtn=document.createElement("button");
+noBtn.className="wa-opt-btn";
+noBtn.style.color="#aaa";noBtn.style.borderColor="#333";
+noBtn.textContent="❌ Tidak jadi nego";
+noBtn.onclick=skipNego;
+container.appendChild(noBtn);
+},600);
+},1800);
+};
+
+function selectNego(o){
+clearOptions();
+addUserMsg(`Saya pilih ${o.label}`);
+discountAmount=o.save;
+negotiatedTotal=total-o.save;
+waState="nego_selected";
+showTyping(true);
+setTimeout(()=>{
+showTyping(false);
+if(o.pct<=8){
+// Accept
+addBotMsg(`✅ *Deal! Diskon ${o.pct}% approved!*\n\nHemat: *Rp ${o.save.toLocaleString()}*\nHarga setelah nego: *Rp ${negotiatedTotal.toLocaleString()}*\n\nAyuk sekarang kita atur pengiriman ya! 🚚`);
+setTimeout(()=>askAddress(),800);
+}else{
+// 10% - buat counter offer
+addBotMsg(`Wah, 10% itu lumayan besar ya kak 😅\nSaya coba nego ke manager dulu...\n\n*[ Sedang menghubungi manager... ]*`);
+showTyping(true);
+setTimeout(()=>{
+showTyping(false);
+addBotMsg(`${(()=>{const m=['😎 Manager Baik: Saya bantu approve khusus hari ini!','🧐 Manager Normal: Saya pertimbangkan dan setujui.','😤 Manager Galak: Sulit, tapi saya kasih pengecualian.']; return m[Math.floor(Math.random()*m.length)]})()}\n\nSetelah saya koordinasi, manager setuju diskon *10%* tapi dengan syarat *Pembayaran Cash Penuh* dan *DP minimal 50%* hari ini. Gimana? ✅`);
+setTimeout(()=>{
+showOptions([
+{label:"✅ Setuju, deal!",fn:()=>{
+clearOptions();addUserMsg("Setuju, deal!");showTyping(true);
+setTimeout(()=>{showTyping(false);let stickers=["🎉🎉🎉<br>🚗💨<br>🤝 DEAL !","( •̀ᴗ•́ )و<br>🔥 DEAL APPROVED 🔥","🏆✅ MANAGER APPROVED ✅🏆"];
+let st=stickers[Math.floor(Math.random()*stickers.length)];
+let voucherMsg="";
+if(Math.random()<0.15){
+ voucherAmount=[2500000,5000000,7500000][Math.floor(Math.random()*3)];
+ negotiatedTotal=Math.max(0,negotiatedTotal-voucherAmount);
+ voucherMsg="<br><br>🎁 <b>VOUCHER RAHASIA DIDAPAT!</b><br>Potongan tambahan Rp "+voucherAmount.toLocaleString();
+}
+addBotMsg("*Mantap! Deal kak!* 🎉<br><br>"+st+"<br><br>Harga final: *Rp "+negotiatedTotal.toLocaleString()+"*"+voucherMsg+"<br><br>Sekarang saya butuh alamat pengiriman mobil kamu 🏠");
+setTimeout(()=>askAddress(),800);},1200);
+}},
+{label:"💰 Ambil diskon 8% aja",fn:()=>{
+clearOptions();addUserMsg("Ambil diskon 8% aja deh");
+discountAmount=Math.round(total*0.08);negotiatedTotal=total-discountAmount;
+showTyping(true);setTimeout(()=>{showTyping(false);
+addBotMsg("Oke, sepakat di 8% ya kak! 🤝\n\nHemat: *Rp "+discountAmount.toLocaleString()+"*\nHarga final: *Rp "+negotiatedTotal.toLocaleString()+"*");
+setTimeout(()=>askAddress(),800);},1200);
+}}
+]);
+},800);
+},2500);
+}
+},2000);
+}
+
+function askAddress(){
+waState="address";
+addBotMsg("📍 Silakan ketik *alamat lengkap* pengiriman kamu ya!\n(Contoh: Jl. Kebon Jeruk No.12, Jakarta Barat)");
+document.getElementById("waInputArea").style.display="flex";
+clearOptions();
+}
+
+window.sendAddress=function(){
+const val=document.getElementById("waInput").value.trim();
+if(!val){return;}
+deliveryAddress=val;
+document.getElementById("waInput").value="";
+document.getElementById("waInputArea").style.display="none";
+addUserMsg(val);
+// hitung ongkir
+const words=val.toLowerCase();
+if(words.includes("jakarta")) ongkir=500000;
+else if(words.includes("bogor")||words.includes("depok")||words.includes("tangerang")||words.includes("bekasi")) ongkir=750000;
+else if(words.includes("bandung")||words.includes("surabaya")) ongkir=1500000;
+else ongkir=2500000;
+
+showTyping(true);
+setTimeout(()=>{
+showTyping(false);
+addBotMsg(`✅ Alamat tercatat!\n📍 *${val}*\n\n🚚 Estimasi ongkir: *Rp ${ongkir.toLocaleString()}*\n⏰ Estimasi pengiriman: *7–14 hari kerja*\n\nSemua sudah oke ya kak, ini ringkasan order kamu:`);
+setTimeout(()=>showConfirmation(),800);
+},1800);
+};
+
+function showConfirmation(){
+waState="confirm";
+let summary="";
+cart.forEach((c,i)=>{summary+=`${i+1}. ${c.nama}: Rp ${c.harga.toLocaleString()}\n`;});
+const ppn=Math.round(negotiatedTotal*0.11);
+const grand=negotiatedTotal+ppn+150000+ongkir;
+addBotMsg(`📋 *RINGKASAN ORDER*\n\n${summary}\n💸 Subtotal: Rp ${total.toLocaleString()}\n🎁 Diskon: -Rp ${discountAmount.toLocaleString()}\n📊 PPN 11%: Rp ${ppn.toLocaleString()}\n🔧 Admin: Rp 150.000\n🚚 Ongkir: Rp ${ongkir.toLocaleString()}\n\n✅ *TOTAL BAYAR: Rp ${grand.toLocaleString()}*\n📍 Kirim ke: ${deliveryAddress}`);
+setTimeout(()=>{
+showOptions([
+{label:"✅ Konfirmasi & Bayar Sekarang!",fn:()=>{
+clearOptions();addUserMsg("Konfirmasi! Saya bayar sekarang!");
+showTyping(true);setTimeout(()=>{showTyping(false);
+addBotMsg("🎉 *Terima kasih! Pesanan dikonfirmasi!*\nStruk resmi sedang diproses...\n\nSampai jumpa di APEX Car Store lagi ya! 🚗✨");
+setTimeout(()=>{
+document.getElementById("waPanel").style.display="none";
+generateReceipt();
+},1500);
+},1200);
+}},
+{label:"✏️ Ubah alamat",fn:()=>{clearOptions();askAddress();}},
+{label:"❌ Batal",fn:()=>{clearOptions();addUserMsg("Batal dulu");showTyping(true);setTimeout(()=>{showTyping(false);addBotMsg("Oke gak papa kak 😊 Kalau mau lanjut, chat saya lagi ya!");},1000);}}
+]);
+},600);
+}
+
+window.skipNego=function(){
+clearOptions();
+discountAmount=0;
+negotiatedTotal=total;
+addUserMsg("Beli langsung tanpa nego");
+showTyping(true);
+setTimeout(()=>{
+showTyping(false);
+addBotMsg("Oke siap! Langsung proses ya 🚀\n\nSekarang saya butuh *alamat pengiriman* kamu dulu ya kak 📍");
+setTimeout(()=>askAddress(),800);
+},1400);
+};
+
+// ===== CHECKOUT =====
+function checkout(){
+if(cart.length===0){alert("Keranjang masih kosong!");return;}
+if(!deliveryAddress){
+alert("Silakan chat dengan bot dulu untuk konfirmasi harga & alamat pengiriman!");
+document.getElementById("waPanel").style.display="flex";
+if(waState==="idle") startBotConversation();
+return;
+}
+generateReceipt();
+}
+
+function generateReceipt(){
+const subtotal=total;
+const negoTotal=negotiatedTotal||total;
+const ppn=Math.round(negoTotal*0.11);
+const grand=negoTotal+ppn+150000+ongkir;
+
+// Detail items
+let detail="";
+cart.forEach(item=>{
+detail+=`<div class="r-row item-row">
+<span class="item-name">${item.nama}</span>
+<span class="item-price">Rp ${item.harga.toLocaleString()}</span>
+</div>`;
+});
+document.getElementById("detail").innerHTML=detail;
+document.getElementById("subtotal").textContent="Rp "+subtotal.toLocaleString();
+
+if(discountAmount>0){
+document.getElementById("diskonRow").style.display="flex";
+document.getElementById("diskon").textContent="-Rp "+discountAmount.toLocaleString();
+document.getElementById("negoInfo").innerHTML=`<div class="nego-tag">✅ Harga hasil negosiasi dengan sales advisor</div>`;
+}
+
+document.getElementById("afterNego").textContent="Rp "+negoTotal.toLocaleString();
+document.getElementById("ppn").textContent="Rp "+ppn.toLocaleString();
+document.getElementById("ongkirAmount").textContent="Rp "+ongkir.toLocaleString();
+document.getElementById("totalBayar").textContent="Rp "+grand.toLocaleString();
+
+document.getElementById("deliveryInfo").innerHTML=`<div class="delivery-tag">📍 <b>Alamat Pengiriman:</b><br>${deliveryAddress}<br>⏰ Estimasi: 7–14 hari kerja</div>`;
+
+const now=new Date();
+const opts={weekday:'long',year:'numeric',month:'long',day:'numeric'};
+document.getElementById("waktu").innerHTML=
+`Tgl: ${now.toLocaleDateString('id-ID',opts)}<br>Jam: ${now.toLocaleTimeString('id-ID')}`;
+const trxNo="TRX-APX-"+now.getFullYear()+(now.getMonth()+1).toString().padStart(2,"0")+now.getDate().toString().padStart(2,"0")+"-"+Math.floor(Math.random()*99999).toString().padStart(5,"0");
+document.getElementById("transaksi").textContent="No. Transaksi: "+trxNo;
+document.getElementById("kasirInfo").textContent="Sales Advisor: Raka Pratama | Toko: APEX Jakarta";
+
+// Barcode visual
+generateBarcode(trxNo);
+
+document.getElementById("appPage").style.display="none";
+document.getElementById("receipt").style.display="block";
+window.scrollTo(0,0);
+}
+
+function generateBarcode(code){
+const svg=document.getElementById("barcode");
+svg.innerHTML="";
+const str=code.replace(/[^A-Z0-9]/g,"");
+let x=5;
+for(let i=0;i<str.length*3;i++){
+const w=Math.random()<.5?2:1;
+const fill=i%2===0?"#333":"white";
+const rect=document.createElementNS("http://www.w3.org/2000/svg","rect");
+rect.setAttribute("x",x);rect.setAttribute("y","2");
+rect.setAttribute("width",w);rect.setAttribute("height","38");
+rect.setAttribute("fill",fill);
+svg.appendChild(rect);
+x+=w;if(x>175)break;
+}
+document.getElementById("barcodeText").textContent=code;
+}
+
+function resetApp(){
+cart=[];total=0;negotiatedTotal=0;discountAmount=0;deliveryAddress="";ongkir=0;waState="idle";
+document.getElementById("total").textContent="0";
+document.getElementById("cartCount").textContent="🛒 0 Unit";
+document.getElementById("receipt").style.display="none";
+document.getElementById("appPage").style.display="block";
+document.getElementById("waMessages").innerHTML='<div class="typing" id="typingIndicator"><span></span><span></span><span></span></div>';
+document.getElementById("waOptions").innerHTML="";
+document.getElementById("waInputArea").style.display="none";
+window.scrollTo(0,0);
+}
+
+// Enter key for address
+document.addEventListener("keydown",e=>{
+if(e.key==="Enter"&&document.getElementById("waInputArea").style.display==="flex"){sendAddress();}
+});
+
+// === UPGRADE PACK ===
+let customerXP=0;
+let customerRank='Bronze';
+function addXP(v){
+ customerXP+=v;
+ if(customerXP>=50) customerRank='Platinum';
+ else if(customerXP>=30) customerRank='Gold';
+ else if(customerXP>=15) customerRank='Silver';
+ const el=document.getElementById('rankBadge');
+ if(el) el.innerHTML='🏆 '+customerRank+' Customer';
+}
+window.addEventListener('load',()=>{
+ const d=document.createElement('div');
+ d.id='rankBadge'; d.className='level-badge';
+ d.innerHTML='🏆 Bronze Customer';
+ document.body.appendChild(d);
+});
+
+</script>
+</body>
+</html>  
